@@ -1,84 +1,200 @@
-# 🖥️ agputop
+# agputop
 
-Terminal tabanlı, gerçek zamanlı Apple Silicon GPU izleme aracı. M1/M2/M3 Mac'ler için tasarlanmıştır.
+> Real-time GPU & CPU monitor for Apple Silicon — runs in your terminal.
 
-## Özellikler
+![Main View](docs/screenshots/main.png)
 
-- **GPU Utilization** — büyük % göstergesi + renkli bar
-- **Sparkline grafikler** — 60 saniyelik GPU kullanım ve güç geçmişi
-- **Power breakdown** — CPU / GPU / ANE güç tüketimi
-- **Thermal pressure** — Nominal / Moderate / Heavy / Critical
-- **GPU frekansı** (MHz)
-- Otomatik renk kodlama (yeşil → sarı → turuncu → kırmızı)
-- `sudo` olmadan **simülasyon modu** ile çalışır
+---
 
-## Kurulum
+## Features
 
-### Gereksinimler
-- macOS 13+ (Ventura veya üzeri)
-- Xcode Command Line Tools
-- Apple Silicon Mac (M1/M2/M3)
+| | |
+|---|---|
+| **GPU utilization** | Large percentage gauge with color-coded bar |
+| **CPU utilization** | Per-interval average across all cores |
+| **Sparkline graphs** | 60-second scrolling history for GPU & CPU |
+| **Power breakdown** | CPU / GPU / ANE watts, live bar chart |
+| **Thermal pressure** | Nominal → Moderate → Heavy → Critical |
+| **System info** | Chip name, GPU core count, RAM — shown in header |
+| **JSON output** | `--json` flag for piping / scripting |
+| **No sudo (after install)** | One-time sudoers entry grants passwordless `powermetrics` |
 
-### Build
+---
+
+## Screenshots
+
+### Main view
+![Main view](docs/screenshots/main.png)
+
+### High GPU load
+![High GPU load](docs/screenshots/high_gpu_load.png)
+
+### JSON output
+![JSON output](docs/screenshots/json_output.png)
+
+---
+
+## Requirements
+
+- macOS 13 Ventura or later
+- Apple Silicon Mac (M1 / M2 / M3 or later)
+- Xcode Command Line Tools (`xcode-select --install`)
+
+---
+
+### Kurulum
+
+#### Homebrew ile (Önerilen)
+
+Eğer kendi Homebrew Tap'inizi oluşturduysanız:
+
+```bash
+brew tap hbasria/agputop
+brew install agputop
+```
+
+Geçici olarak kaynak koddan derleyerek kurmak için:
+
+```bash
+brew install --build-from-source ./Formula/agputop.rb
+```
+
+Kurulum sonrası `agputop` komutunun `sudo` olmadan gerçek verileri okuyabilmesi için Homebrew'un kurulum sonunda verdiği talimatları (`caveats`) uygulayın.
+
+#### Manuel Script ile
+
+Sisteminize (`/usr/local/bin`) doğrudan binary indirmek için:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hbasria/agputop/main/install.sh | bash
+```
+
+----
+
+### Geliştirici (Build)
 
 ```bash
 chmod +x build.sh
 ./build.sh
 ```
 
-### Çalıştırma
+`/etc/sudoers.d/agputop` so your user can run `powermetrics` without
+a password. After that you never need `sudo` again:
 
 ```bash
-# Gerçek metrikler (önerilen)
-sudo .build/release/agputop
-
-# Demo modu (sudo gerektirmez)
-.build/release/agputop
-
-# Sistem geneline kur
-sudo cp .build/release/agputop /usr/local/bin/
-sudo agputop
+agputop
 ```
 
-## Çalışma Prensibi
+---
 
-| Katman | Teknoloji |
-|--------|-----------|
-| GPU Metrikleri | `powermetrics` (Apple private API) |
-| Thermal | IOKit thermal pressure |
-| UI | Native ANSI escape codes |
-| Güncelleme | 1 saniye interval |
+## Usage
 
-`powermetrics` komutu Apple'ın kendi araçlarından biri olup M-series GPU'ların
-gerçek active residency, frekans ve güç verilerini verir.
+### Interactive TUI (default)
 
-## Kontroller
+```bash
+agputop
+```
 
-| Tuş | Eylem |
-|-----|-------|
-| `q` | Çıkış |
-| `Ctrl+C` | Çıkış |
+![Interactive TUI](docs/screenshots/main.png)
 
-## Ekran Görüntüsü
+### Custom update interval
+
+```bash
+agputop --interval 2       # update every 2 seconds
+agputop -i 0.5             # update every 500 ms
+```
+
+### JSON streaming — pipe to other tools
+
+```bash
+# Pretty-print one sample
+agputop --json | head -40
+
+# Log to file
+agputop --json >> metrics.jsonl
+
+# Feed into jq — watch GPU watt in real time
+agputop --json | jq -r '.gpu.power_w'
+
+# Aggregate with mlr / awk
+agputop --json --interval 5 | mlr --json stats1 -a mean -f gpu.utilization_pct
+```
+
+Example JSON output:
+
+```json
+{
+  "ane": { "power_w": 0.0 },
+  "cpu": { "power_w": 3.21, "utilization_pct": 12.4 },
+  "gpu": { "frequency_mhz": 798.0, "power_w": 1.43, "utilization_pct": 38.7 },
+  "package": { "power_w": 5.86 },
+  "system": {
+    "chip": "Apple M3 Pro",
+    "cpu_cores": 12,
+    "gpu_cores": 18,
+    "memory_gb": 36
+  },
+  "thermal_pressure": "Nominal",
+  "timestamp": "2026-03-12T09:49:34Z"
+}
+```
+
+![JSON output](docs/screenshots/json_output.png)
+
+### Other flags
 
 ```
-  agputop - Apple Silicon GPU Monitor  M3 / Unified Memory Architecture
-────────────────────────────────────────────────────────────────────────────
-
-  GPU ACTIVE
-
-   42.7%
-  [ ██████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ]  847 MHz
-
-  GPU Power: 3.42 W   CPU Power: 5.21 W   ANE Power: 0.20 W   ...
-
-  GPU Utilization (60s)   Peak: 78.3%  Avg: 41.2%
-  100% ··············································████···
-       ·········································█████████···
-       ···································██████████████···
-   50% ·····················█████████████████████████████··
-       ·················████████████████████████████████···
-       ············██████████████████████████████████████··
-    0% ········████████████████████████████████████████████
-       ────────────────────────────────────────────────────
+agputop --help
+agputop --version
 ```
+
+---
+
+## How it works
+
+| Layer | Technology |
+|-------|------------|
+| GPU / CPU metrics | `powermetrics` (Apple private SPI) via `--samplers gpu_power,cpu_power,thermal` |
+| GPU core count | `ioreg -c AGXAccelerator` → `gpu-core-count` |
+| Chip / RAM info | `sysctl machdep.cpu.brand_string`, `hw.memsize` |
+| Terminal UI | Native ANSI / VT100 escape codes — no dependencies |
+| Permissions | `/etc/sudoers.d/agputop` for passwordless `powermetrics` |
+
+`powermetrics` reads Apple Silicon's built-in performance counters.
+It reports true GPU active residency, frequency and power draw — not estimated values.
+
+---
+
+## Controls
+
+| Key | Action |
+|-----|--------|
+| `q` | Quit |
+| `Ctrl-C` | Quit |
+
+---
+
+## Compatibility
+
+| Chip | Tested |
+|------|--------|
+| M1 / M1 Pro / M1 Max / M1 Ultra | ✓ |
+| M2 / M2 Pro / M2 Max / M2 Ultra | ✓ |
+| M3 / M3 Pro / M3 Max | ✓ |
+| M4 / M4 Pro / M4 Max | Should work |
+
+---
+
+## Uninstall
+
+```bash
+sudo rm /usr/local/bin/agputop
+sudo rm /etc/sudoers.d/agputop
+```
+
+---
+
+## License
+
+MIT
+
