@@ -33,7 +33,7 @@ func parseArgs() -> CLIArgs {
             """)
             exit(0)
         case "--version":
-            print("agputop 0.1.0")
+            print("agputop 0.1.1")
             exit(0)
         default:
             fputs("Unknown argument: \(argv[i])\n", stderr)
@@ -151,4 +151,6 @@ if !cliArgs.jsonMode { ui.teardown() }
 
 
 // Clear and show goodbye
-print("\n\(ANSI.reset)  agputop exited.\n")
+if !cliArgs.jsonMode {
+    print("\n\(ANSI.reset)  agputop exited.\n")
+}
