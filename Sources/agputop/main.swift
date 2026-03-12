@@ -33,7 +33,7 @@ func parseArgs() -> CLIArgs {
             """)
             exit(0)
         case "--version":
-            print("agputop 1.0.0")
+            print("agputop 0.1.0")
             exit(0)
         default:
             fputs("Unknown argument: \(argv[i])\n", stderr)

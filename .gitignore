@@ -1,3 +1,7 @@
+# Release artifacts (built locally, uploaded via GitHub Releases)
+agputop-arm64
+agputop-x86_64
+
 # Swift Package Manager
 .build/
 .swiftpm/
