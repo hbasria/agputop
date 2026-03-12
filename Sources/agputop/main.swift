@@ -108,6 +108,7 @@ if !cliArgs.jsonMode { ui.setup() }
 monitor.start(interval: cliArgs.intervalMs) { metrics in
     if cliArgs.jsonMode {
         emitJSON(metrics: metrics, sysInfo: sysInfo)
+        running = false   // single sample → exit
     } else {
         ui.render(
             metrics:      metrics,
