@@ -1,9 +1,9 @@
 class Agputop < Formula
   desc "Apple Silicon GPU Monitor"
   homepage "https://github.com/hbasria/agputop"
-  url "https://github.com/hbasria/agputop/archive/refs/tags/v1.0.0.tar.gz"
+  url "https://github.com/hbasria/agputop/archive/refs/tags/0.1.0.tar.gz"
   # This sha256 will need to be updated when the actual v1.0.0 tag is created
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed"
   license "MIT" # Assuming MIT, update if different
 
   depends_on xcode: ["14.0", :build]

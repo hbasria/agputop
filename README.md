@@ -42,28 +42,26 @@
 
 ---
 
-### Kurulum
+## Installation
 
-#### Homebrew ile (Önerilen)
-
-Eğer kendi Homebrew Tap'inizi oluşturduysanız:
+### With Homebrew (Recommended)
 
 ```bash
-brew tap hbasria/agputop
+brew tap hbasria/agputop https://github.com/hbasria/agputop
 brew install agputop
 ```
 
-Geçici olarak kaynak koddan derleyerek kurmak için:
+To install by building from source temporarily:
 
 ```bash
 brew install --build-from-source ./Formula/agputop.rb
 ```
 
-Kurulum sonrası `agputop` komutunun `sudo` olmadan gerçek verileri okuyabilmesi için Homebrew'un kurulum sonunda verdiği talimatları (`caveats`) uygulayın.
+After installation, follow the `caveats` instructions provided by Homebrew at the end of the process. This allows `agputop` to read real metrics without requiring `sudo`.
 
-#### Manuel Script ile
+### With Manual Script
 
-Sisteminize (`/usr/local/bin`) doğrudan binary indirmek için:
+To download the binary directly to your system (`/usr/local/bin`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hbasria/agputop/main/install.sh | bash
@@ -71,18 +69,25 @@ curl -fsSL https://raw.githubusercontent.com/hbasria/agputop/main/install.sh | b
 
 ----
 
-### Geliştirici (Build)
+### Developer (Build from source)
 
 ```bash
 chmod +x build.sh
 ./build.sh
 ```
 
-`/etc/sudoers.d/agputop` so your user can run `powermetrics` without
-a password. After that you never need `sudo` again:
+### Running the App
 
 ```bash
-agputop
+# Real metrics (recommended)
+sudo .build/release/agputop
+
+# Demo mode (no sudo required)
+.build/release/agputop
+
+# Install system-wide manually
+sudo cp .build/release/agputop /usr/local/bin/
+sudo agputop
 ```
 
 ---
